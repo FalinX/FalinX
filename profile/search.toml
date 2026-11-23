@@ -1,0 +1,20 @@
+# What to look for. Edit freely, then run:  python -m jobhunt search
+
+# One search is run per keyword, per source.
+keywords = ["marketing executive", "digital marketing"]
+
+# jobthai and linkedin work from the cloud; jobsdb usually only works from your own computer.
+sources = ["jobthai", "linkedin", "jobsdb"]
+
+limit_per_keyword = 10
+
+# Only keep posts whose title/company contains one of these words (leave empty to keep all).
+title_must_contain_any = []
+
+# Drop posts whose title/company contains any of these.
+exclude_if_contains = ["intern", "internship", "ฝึกงาน"]
+
+linkedin_location = "Bangkok, Thailand"
+jobsdb_location = "Bangkok"
+# LinkedIn only: posted within the last N days
+posted_within_days = 14

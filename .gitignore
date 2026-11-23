@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Personal data — this repo is public. Job kits stay local.
+applications/
