@@ -11,7 +11,19 @@ user only has to review and click send.
 ## Steps
 
 1. If the user asked for fresh jobs (or `applications/tracker.csv` has no rows
-   with status `new`), run `python -m jobhunt search` first.
+   with status `new`), collect them first:
+   - `python -m jobhunt search` (JobThai + LinkedIn).
+   - **JobsDB** blocks cloud servers, so read the user's JobsDB alert e-mails
+     instead. With the Gmail connector, search
+     `from:noreply@e.jobsdb.com newer_than:3d` (widen the window if the user
+     asks), `get_thread` each result as PLAIN_TEXT, write each body unchanged
+     to `<scratchpad>/jobsdb_<threadId>.txt`, then run
+     `python -m jobhunt import-email <those files>`. Repeats are skipped.
+   - JobsDB alert jobs have no description. Before tailoring one, use
+     WebSearch (`"<title>" "<company>" jobsdb`) to find the post's
+     duties and requirements, and add them under `## Description (from web
+     search)` in its `job.md` with the source URL. If nothing is found, tailor
+     from the title only and say so in `notes.md`.
 2. Read `profile/base_cv.md` (the single source of truth about the user) and
    `profile/preferences.md` if it exists. If `base_cv.md` still contains
    `REPLACE ME`, stop and ask the user for their CV.

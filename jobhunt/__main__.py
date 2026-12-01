@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 import tomllib
 from datetime import date
@@ -58,11 +59,18 @@ def job_markdown(j) -> str:
     return "\n".join(lines)
 
 
+def _has(hay: str, term: str) -> bool:
+    term = term.lower()
+    if term.isascii():  # whole words only, so "intern" doesn't match "International"
+        return re.search(rf"\b{re.escape(term)}\b", hay) is not None
+    return term in hay  # Thai has no word spaces
+
+
 def matches(job, include: list[str], exclude: list[str]) -> bool:
     hay = f"{job.title} {job.company}".lower()
-    if any(x.lower() in hay for x in exclude):
+    if any(_has(hay, x) for x in exclude):
         return False
-    return not include or any(x.lower() in hay for x in include)
+    return not include or any(_has(hay, x) for x in include)
 
 
 def cmd_search(a) -> None:
@@ -99,20 +107,46 @@ def cmd_search(a) -> None:
                     mod.enrich(s, j)
                 except Exception as e:
                     print(f"   could not load details for {j.url}: {e}")
-                folder = f"{date.today():%Y%m%d}_{slugify(j.company, 25)}_{slugify(j.title, 35)}_{j.job_id}"
-                d = APPS / folder
-                d.mkdir(parents=True, exist_ok=True)
-                (d / "job.md").write_text(job_markdown(j), encoding="utf-8")
-                (d / "job.json").write_text(json.dumps(j.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
-                rows.append({"folder": folder, "status": "new", "source": j.source, "title": j.title,
-                             "company": j.company, "location": j.location, "salary": j.salary,
-                             "posted": j.posted[:10], "emails": "; ".join(j.emails), "contact": j.contact, "apply_url": j.apply_url,
-                             "url": j.url, "found_on": date.today().isoformat()})
+                save_job(rows, j)
                 known.add(j.url)
                 added += 1
-                print(f"   + {j.title} @ {j.company}" + (f"  [{', '.join(j.emails)}]" if j.emails else ""))
     save_tracker(rows)
     print(f"\n{added} new jobs saved under applications/. Tracker: {TRACKER.relative_to(ROOT)}")
+
+
+def save_job(rows: list[dict], j) -> None:
+    folder = f"{date.today():%Y%m%d}_{slugify(j.company, 25)}_{slugify(j.title, 35)}_{j.job_id}"
+    d = APPS / folder
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "job.md").write_text(job_markdown(j), encoding="utf-8")
+    (d / "job.json").write_text(json.dumps(j.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    rows.append({"folder": folder, "status": "new", "source": j.source, "title": j.title,
+                 "company": j.company, "location": j.location, "salary": j.salary,
+                 "posted": j.posted[:10], "emails": "; ".join(j.emails), "contact": j.contact,
+                 "apply_url": j.apply_url, "url": j.url, "found_on": date.today().isoformat()})
+    print(f"   + {j.title} @ {j.company}" + (f"  [{', '.join(j.emails)}]" if j.emails else ""))
+
+
+def cmd_import_email(a) -> None:
+    """Import JobsDB alert e-mails saved as plain-text files."""
+    from .sources.jobsdb_email import job_key, parse
+
+    cfg = tomllib.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
+    include = cfg.get("title_must_contain_any", [])
+    exclude = cfg.get("exclude_if_contains", [])
+    rows = load_tracker()
+    seen = {job_key(r["title"], r["company"]) for r in rows if r["source"] == "jobsdb"}
+    added = 0
+    for path in a.files:
+        jobs = parse(Path(path).read_text(encoding="utf-8"))
+        new = [j for j in jobs if j.job_id not in seen and matches(j, include, exclude)]
+        print(f"[jobsdb e-mail] {Path(path).name}: {len(jobs)} jobs, {len(new)} new")
+        for j in new:
+            save_job(rows, j)
+            seen.add(j.job_id)
+            added += 1
+    save_tracker(rows)
+    print(f"\n{added} new JobsDB jobs saved under applications/.")
 
 
 def cmd_list(a) -> None:
@@ -155,6 +189,9 @@ def main() -> None:
     r = sub.add_parser("render", help="convert resume.md / cover_letter.md to .docx")
     r.add_argument("folder", nargs="*")
     r.set_defaults(fn=cmd_render)
+    ie = sub.add_parser("import-email", help="import JobsDB alert e-mails saved as text files")
+    ie.add_argument("files", nargs="+")
+    ie.set_defaults(fn=cmd_import_email)
     st = sub.add_parser("status", help="set a job's status (new, drafted, sent, skipped, interview...)")
     st.add_argument("folder")
     st.add_argument("status")

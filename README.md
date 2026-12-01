@@ -20,7 +20,10 @@ applications/
 |---|---|---|
 | JobThai (jobthai.com) | yes | full description + HR contact name/phone/e-mail when listed |
 | LinkedIn (public jobs) | yes | full description; most apply via link |
-| JobsDB (th.jobsdb.com) | no — Cloudflare blocks cloud IPs | works when run on your own computer |
+| JobsDB (th.jobsdb.com) | via your **JobsDB alert e-mails** | Claude reads them through the Gmail connector and runs `import-email`. The direct search (`-s jobsdb`) works only on your own computer: Cloudflare blocks cloud IPs |
+
+**JobsDB alerts:** on th.jobsdb.com, search for a role, then click *Save search* / *Get job alerts* and choose daily e-mails.
+Each saved search (e.g. "Marketing", "Brand Manager") sends up to 20 new jobs a day, and the kit picks up all of them.
 
 ## Use
 
@@ -36,6 +39,7 @@ Manual commands:
 pip install requests beautifulsoup4 lxml python-docx
 python -m jobhunt search                       # uses profile/search.toml
 python -m jobhunt search -k "data analyst" --limit 10 -s jobthai
+python -m jobhunt import-email alert1.txt ...  # JobsDB alert e-mails saved as text
 python -m jobhunt list                         # jobs still to prepare
 python -m jobhunt render                       # .md → .docx
 python -m jobhunt status <folder> sent         # new / drafted / sent / skipped / interview
