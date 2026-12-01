@@ -1,20 +1,35 @@
 # What to look for. Edit freely, then run:  python -m jobhunt search
 
-# One search is run per keyword, per source.
-keywords = ["marketing executive", "digital marketing"]
+# One search is run per keyword, per source. Interests: marketing, BD, PM, data, AI solutions.
+keywords = [
+  "marketing",
+  "business development",
+  "product manager",
+  "project manager",
+  "data analyst",
+  "AI solutions",
+]
 
-# jobthai and linkedin work from the cloud; jobsdb usually only works from your own computer.
-sources = ["jobthai", "linkedin", "jobsdb"]
+# Thailand: jobthai, linkedin (jobsdb comes from your alert e-mails instead)
+# Worldwide remote: remotive, remoteok, himalayas, jobicy, weworkremotely
+sources = ["jobthai", "linkedin", "remotive", "remoteok", "himalayas", "jobicy", "weworkremotely"]
 
-limit_per_keyword = 10
+limit_per_keyword = 8
 
 # Only keep posts whose title/company contains one of these words (leave empty to keep all).
 title_must_contain_any = []
 
-# Drop posts whose title/company contains any of these.
-exclude_if_contains = ["intern", "internship", "ฝึกงาน"]
+# Drop posts whose title/company contains any of these (whole words).
+exclude_if_contains = ["intern", "internship", "ฝึกงาน", "driver", "nurse", "teacher"]
 
-linkedin_location = "Bangkok, Thailand"
+# "Thailand" includes Bangkok plus remote roles hiring in Thailand.
+linkedin_location = "Thailand"
 jobsdb_location = "Bangkok"
 # LinkedIn only: posted within the last N days
 posted_within_days = 14
+
+# Remote jobs are kept only if their allowed location contains one of these
+# (or is empty / "Anywhere"). Add e.g. "singapore" or "europe" if you can work those hours.
+remote_regions_ok = ["anywhere", "worldwide", "global", "world", "asia", "apac", "asia-pacific",
+                     "asia pacific", "southeast asia", "south east asia", "thailand", "bangkok",
+                     "utc+7", "gmt+7"]

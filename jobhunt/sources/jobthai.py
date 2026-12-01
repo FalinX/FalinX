@@ -95,7 +95,7 @@ def enrich(s, job: Job) -> Job:
     for el in soup.select('[id^="contact-"]'):
         if el.get("id", "").startswith("contact-website-"):
             continue
-        txt = el.get_text(" ", strip=True)
+        txt = " ".join(el.get_text(" ", strip=True).split())
         if txt and txt not in bits:
             bits.append(txt)
     job.contact = " | ".join(bits)

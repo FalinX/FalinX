@@ -91,9 +91,13 @@ def cmd_search(a) -> None:
         mod = SOURCES[src]
         for kw in keywords:
             try:
-                found = mod.search(s, kw, limit=limit, location=cfg.get("linkedin_location", "Thailand")
-                                   if src == "linkedin" else cfg.get("jobsdb_location", "All Thailand"),
-                                   posted_days=cfg.get("posted_within_days"))
+                loc = {"linkedin": cfg.get("linkedin_location", "Thailand"),
+                       "jobsdb": cfg.get("jobsdb_location", "All Thailand")}
+                kwargs = {"posted_days": cfg.get("posted_within_days"),
+                          "regions_ok": cfg.get("remote_regions_ok")}
+                if src in loc:
+                    kwargs["location"] = loc[src]
+                found = mod.search(s, kw, limit=limit, **kwargs)
             except Blocked as e:
                 print(f"[{src}] {e}")
                 break
@@ -115,7 +119,7 @@ def cmd_search(a) -> None:
 
 
 def save_job(rows: list[dict], j) -> None:
-    folder = f"{date.today():%Y%m%d}_{slugify(j.company, 25)}_{slugify(j.title, 35)}_{j.job_id}"
+    folder = f"{date.today():%Y%m%d}_{slugify(j.company, 25)}_{slugify(j.title, 35)}_{slugify(j.job_id, 40)}"
     d = APPS / folder
     d.mkdir(parents=True, exist_ok=True)
     (d / "job.md").write_text(job_markdown(j), encoding="utf-8")

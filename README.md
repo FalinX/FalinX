@@ -20,6 +20,7 @@ applications/
 |---|---|---|
 | JobThai (jobthai.com) | yes | full description + HR contact name/phone/e-mail when listed |
 | LinkedIn (public jobs) | yes | full description; most apply via link |
+| Remotive, Remote OK, Himalayas, Jobicy, We Work Remotely | yes | worldwide remote; only jobs open to someone in Thailand (worldwide / APAC / UTC+7) are kept |
 | JobsDB (th.jobsdb.com) | via your **JobsDB alert e-mails** | Claude reads them through the Gmail connector and runs `import-email`. The direct search (`-s jobsdb`) works only on your own computer: Cloudflare blocks cloud IPs |
 
 **JobsDB alerts:** on th.jobsdb.com, search for a role, then click *Save search* / *Get job alerts* and choose daily e-mails.

@@ -16,7 +16,7 @@ SEARCH = (
 DETAIL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{id}"
 
 
-def search(s, keyword: str, location: str = "Thailand", limit: int = 20, posted_days: int | None = None):
+def search(s, keyword: str, location: str = "Thailand", limit: int = 20, posted_days: int | None = None, **_):
     jobs: list[Job] = []
     start = 0
     while len(jobs) < limit:
